@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 from collections import Counter
 
 USER  = os.environ.get("GH_USER", "Alves-Araujo")
@@ -21,7 +22,12 @@ TOKEN = TOKEN_PRIVADO or os.environ.get("GITHUB_TOKEN", "")
 
 # Linguagens que o Flutter/CMake geram sozinhos nas pastas de plataforma.
 # Nao foram escritas por voce, entao nao contam. Edite a vontade.
-IGNORED = {"HTML", "CMake", "Swift", "Objective-C", "Kotlin", "C", "Ruby", "Batchfile", "Shell"}
+# HTML ja esteve aqui, mas saiu: o Flutter gera um pouco dele no hive, so que
+# ele e escrito de verdade em varios outros repositorios.
+IGNORED = {"CMake", "Swift", "Objective-C", "Kotlin", "C", "Ruby", "Batchfile", "Shell"}
+# Contam no numero de linguagens, mas nao aparecem na barra: a barra mostra
+# linguagens de programacao. Deixe vazio para mostrar tudo.
+FORA_DA_BARRA = {"HTML"}
 MAX_LANGS = 5
 
 W, H     = 873.0, 118.0
@@ -154,19 +160,50 @@ def listar_repos(user):
         sys.exit(f"API nao devolveu a lista de repositorios: {lote}")
 
 
+def bytes_de_notebooks(full_name):
+    """Tamanho dos notebooks do repositorio sem as saidas: so as celulas de
+    codigo e de texto. None se nao conseguir ler algum deles."""
+    arvore = api(f"/repos/{full_name}/git/trees/HEAD?recursive=1")
+    if not isinstance(arvore, dict) or "tree" not in arvore:
+        return None
+    total = 0
+    for item in arvore["tree"]:
+        if item.get("type") != "blob" or not item["path"].endswith(".ipynb"):
+            continue
+        url = (f"https://raw.githubusercontent.com/{full_name}/HEAD/"
+               + urllib.parse.quote(item["path"]))
+        cmd = ["curl", "-sL", "--max-time", "40", url]
+        if TOKEN:
+            cmd += ["-H", f"Authorization: Bearer {TOKEN}"]
+        try:
+            nb = json.loads(subprocess.run(cmd, capture_output=True, text=True,
+                                           check=True).stdout)
+        except Exception:                              # noqa: BLE001
+            return None
+        total += sum(len("".join(c.get("source", [])).encode())
+                     for c in nb.get("cells", []))
+    return total
+
+
 def gather(user):
     repos = listar_repos(user)
-    # fora forks e o repositorio do proprio perfil, que nao e projeto
-    repos = [r for r in repos
-             if not r.get("fork") and r["name"].lower() != user.lower()]
+    # fora so os forks. O repositorio do perfil entra: o GitHub conta ele na aba
+    # Repositories, ao lado do card, e um numero diferente ali parece erro.
+    repos = [r for r in repos if not r.get("fork")]
     langs = Counter()
     for r in repos:
         data = api(f"/repos/{r['full_name']}/languages")
         if not isinstance(data, dict):
             continue
+        # Notebook guarda os graficos dentro do arquivo, como imagem: no
+        # c11-python isso e 90% dos bytes. Mede so o codigo e o texto.
+        if "Jupyter Notebook" in data:
+            sem_saidas = bytes_de_notebooks(r["full_name"])
+            if sem_saidas is not None:
+                data["Jupyter Notebook"] = sem_saidas
         for name, size in data.items():
             # ignora payload de erro, onde o valor e uma string
-            if name not in IGNORED and isinstance(size, int):
+            if name not in IGNORED and isinstance(size, int) and size > 0:
                 langs[name] += size
     privados = sum(1 for r in repos if r.get("private"))
     if not privados:
@@ -180,7 +217,8 @@ def gather(user):
 
 
 def build(n_repos, n_privados, langs, contribs, contribs_privadas):
-    top = langs.most_common(MAX_LANGS)
+    top = Counter({k: v for k, v in langs.items()
+                   if k not in FORA_DA_BARRA}).most_common(MAX_LANGS)
     total = sum(v for _, v in top) or 1
     rows = [(name, size / total * 100.0) for name, size in top]
 

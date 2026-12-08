@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/top-banner.svg?v=10" width="100%" alt="Alves Ara&#250;jo &#8212; Developer" />
+  <img src="./assets/top-banner.svg?v=11" width="100%" alt="Alves Ara&#250;jo &#8212; Developer" />
 </p>
 
 <p align="center">

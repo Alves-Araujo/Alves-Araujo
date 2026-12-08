@@ -1,46 +1,59 @@
 <p align="center">
-  <img src="./assets/top-banner.svg?v=11" width="100%" alt="Alves Ara&#250;jo &#8212; Developer" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+    <img src="./assets/banner-light.svg" width="100%" alt="Alves Araújo, Developer">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/andr%C3%A9-alves-ara%C3%BAjo-589423311"><img src="./assets/btn-linkedin.svg?v=3" height="40" alt="LinkedIn" /></a>
+  Computer Engineering student at Inatel, building web and mobile apps with TypeScript and Flutter.
 </p>
 
 <p align="center">
-  <img src="./assets/title-stack.svg?v=4" width="100%" alt="Stack" />
+  <a href="https://www.linkedin.com/in/andr%C3%A9-alves-ara%C3%BAjo-589423311">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/linkedin-dark.svg">
+      <img src="./assets/linkedin-light.svg" height="40" alt="LinkedIn">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TypeScript-0D1117?style=for-the-badge&logo=typescript&logoColor=3178C6" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/JavaScript-0D1117?style=for-the-badge&logo=javascript&logoColor=F7DF1E" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/Dart-0D1117?style=for-the-badge&logo=dart&logoColor=0175C2" alt="Dart" />
-  <img src="https://img.shields.io/badge/Python-0D1117?style=for-the-badge&logo=python&logoColor=3776AB" alt="Python" />
-  <img src="https://img.shields.io/badge/Java-0D1117?style=for-the-badge&logo=openjdk&logoColor=ED8B00" alt="Java" />
-  <img src="https://img.shields.io/badge/C%2B%2B-0D1117?style=for-the-badge&logo=cplusplus&logoColor=659AD2" alt="C++" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/title-stack-dark.svg">
+    <img src="./assets/title-stack-light.svg" width="100%" alt="Stack">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-0D1117?style=for-the-badge&logo=nextdotjs&logoColor=FFFFFF" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-0D1117?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/Three.js-0D1117?style=for-the-badge&logo=threedotjs&logoColor=FFFFFF" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Flutter-0D1117?style=for-the-badge&logo=flutter&logoColor=47C5FB" alt="Flutter" />
-  <img src="https://img.shields.io/badge/Firebase-0D1117?style=for-the-badge&logo=firebase&logoColor=FFCA28" alt="Firebase" />
-  <img src="https://img.shields.io/badge/PostgreSQL-0D1117?style=for-the-badge&logo=postgresql&logoColor=4169E1" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Docker-0D1117?style=for-the-badge&logo=docker&logoColor=2496ED" alt="Docker" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/TypeScript-161B22?style=flat-square&logo=typescript&logoColor=E6EDF3"><img src="https://img.shields.io/badge/TypeScript-EFF2F5?style=flat-square&logo=typescript&logoColor=1F2328" height="22" alt="TypeScript"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/JavaScript-161B22?style=flat-square&logo=javascript&logoColor=E6EDF3"><img src="https://img.shields.io/badge/JavaScript-EFF2F5?style=flat-square&logo=javascript&logoColor=1F2328" height="22" alt="JavaScript"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Dart-161B22?style=flat-square&logo=dart&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Dart-EFF2F5?style=flat-square&logo=dart&logoColor=1F2328" height="22" alt="Dart"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Python-161B22?style=flat-square&logo=python&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Python-EFF2F5?style=flat-square&logo=python&logoColor=1F2328" height="22" alt="Python"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Java-161B22?style=flat-square&logo=openjdk&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Java-EFF2F5?style=flat-square&logo=openjdk&logoColor=1F2328" height="22" alt="Java"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/C%2B%2B-161B22?style=flat-square&logo=cplusplus&logoColor=E6EDF3"><img src="https://img.shields.io/badge/C%2B%2B-EFF2F5?style=flat-square&logo=cplusplus&logoColor=1F2328" height="22" alt="C++"></picture>
 </p>
 
 <p align="center">
-  <img src="./assets/title-activity.svg?v=4" width="100%" alt="Activity" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Next.js-161B22?style=flat-square&logo=nextdotjs&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Next.js-EFF2F5?style=flat-square&logo=nextdotjs&logoColor=1F2328" height="22" alt="Next.js"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/React-161B22?style=flat-square&logo=react&logoColor=E6EDF3"><img src="https://img.shields.io/badge/React-EFF2F5?style=flat-square&logo=react&logoColor=1F2328" height="22" alt="React"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Three.js-161B22?style=flat-square&logo=threedotjs&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Three.js-EFF2F5?style=flat-square&logo=threedotjs&logoColor=1F2328" height="22" alt="Three.js"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Flutter-161B22?style=flat-square&logo=flutter&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Flutter-EFF2F5?style=flat-square&logo=flutter&logoColor=1F2328" height="22" alt="Flutter"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Firebase-161B22?style=flat-square&logo=firebase&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Firebase-EFF2F5?style=flat-square&logo=firebase&logoColor=1F2328" height="22" alt="Firebase"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/PostgreSQL-161B22?style=flat-square&logo=postgresql&logoColor=E6EDF3"><img src="https://img.shields.io/badge/PostgreSQL-EFF2F5?style=flat-square&logo=postgresql&logoColor=1F2328" height="22" alt="PostgreSQL"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Docker-161B22?style=flat-square&logo=docker&logoColor=E6EDF3"><img src="https://img.shields.io/badge/Docker-EFF2F5?style=flat-square&logo=docker&logoColor=1F2328" height="22" alt="Docker"></picture>
 </p>
 
 <p align="center">
-  <img src="./assets/stats-card.svg?v=4" width="100%" alt="GitHub stats" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/title-activity-dark.svg">
+    <img src="./assets/title-activity-light.svg" width="100%" alt="Activity">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="./assets/contribution-graph.svg?v=4" width="100%" alt="Contribution graph" />
-</p>
-
-<p align="center">
-  <img src="./assets/bottom-banner.svg?v=3" width="100%" alt="See you around" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
+    <img src="./assets/activity-light.svg" width="100%" alt="GitHub activity: repositories, contributions and top languages">
+  </picture>
 </p>

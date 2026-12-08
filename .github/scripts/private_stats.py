@@ -24,6 +24,33 @@ import subprocess
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+
+# Contribuicoes privadas, contadas repositorio por repositorio. O campo
+# restrictedContributionsCount nao serve: ele conta so o que quem consulta NAO
+# pode ver em detalhe, e o dono ve as proprias, entao para ele vem sempre zero.
+CONSULTA_PRIVADAS = """{ viewer { contributionsCollection {
+  commitContributionsByRepository(maxRepositories: 100) { repository { isPrivate } contributions { totalCount } }
+  issueContributionsByRepository(maxRepositories: 100) { repository { isPrivate } contributions { totalCount } }
+  pullRequestContributionsByRepository(maxRepositories: 100) { repository { isPrivate } contributions { totalCount } }
+  pullRequestReviewContributionsByRepository(maxRepositories: 100) { repository { isPrivate } contributions { totalCount } }
+  repositoryContributions(first: 100) { nodes { repository { isPrivate } } }
+} } }"""
+
+
+def contar_contribuicoes_privadas(dados):
+    """Recebe o campo 'data' da CONSULTA_PRIVADAS. Soma commits, issues, pull
+    requests e revisoes feitos em repositorios privados (seus ou de outras
+    pessoas) e a criacao de repositorios privados, que o GitHub tambem conta."""
+    c = dados["viewer"]["contributionsCollection"]
+    total = 0
+    for campo in ("commitContributionsByRepository", "issueContributionsByRepository",
+                  "pullRequestContributionsByRepository",
+                  "pullRequestReviewContributionsByRepository"):
+        total += sum(r["contributions"]["totalCount"] for r in c[campo]
+                     if r["repository"]["isPrivate"])
+    total += sum(1 for n in c["repositoryContributions"]["nodes"]
+                 if n["repository"]["isPrivate"])
+    return total
 SAIDA = os.path.join(AQUI, "..", "private-stats.json")
 
 
@@ -74,10 +101,11 @@ def main():
 
     dados = {"repos": privados}
 
-    d = graphql("{ viewer { contributionsCollection "
-                "{ restrictedContributionsCount } } }", tok)
-    n = (d.get("data") or {}).get("viewer", {}) \
-        .get("contributionsCollection", {}).get("restrictedContributionsCount")
+    d = graphql(CONSULTA_PRIVADAS, tok)
+    try:
+        n = contar_contribuicoes_privadas(d["data"])
+    except Exception:                                  # noqa: BLE001
+        n = None
     if isinstance(n, int) and n > 0:
         dados["contribuicoes"] = n
     else:

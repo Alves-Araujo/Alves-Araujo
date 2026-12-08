@@ -7,6 +7,10 @@ import re
 import subprocess
 import sys
 import urllib.parse
+
+# a regra de contagem das contribuicoes privadas vive no private_stats.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from private_stats import CONSULTA_PRIVADAS, contar_contribuicoes_privadas  # noqa: E402
 from collections import Counter
 
 USER  = os.environ.get("GH_USER", "Alves-Araujo")
@@ -99,9 +103,8 @@ def privados_do_arquivo():
 def contribuicoes_privadas():
     """Quantas contribuicoes sairam de repositorios privados, sem revelar quais.
     Exige um token com escopo read:user; sem ele a API devolve so o publico."""
-    d = graphql("{ viewer { contributionsCollection { restrictedContributionsCount } } }")
     try:
-        n = d["viewer"]["contributionsCollection"]["restrictedContributionsCount"]
+        n = contar_contribuicoes_privadas(graphql(CONSULTA_PRIVADAS))
         if isinstance(n, int) and n > 0:
             return n
     except Exception:                                  # noqa: BLE001
@@ -185,6 +188,17 @@ def bytes_de_notebooks(full_name):
     return total
 
 
+def total_de_contribuicoes(user):
+    """Devolve (total, privadas). A pagina publica de contribuicoes so traz as
+    publicas enquanto a opcao "Include private contributions" estiver desligada
+    no perfil, como estava em dez/2026; por isso o total e a soma das duas. Se um
+    dia essa opcao for ligada, a pagina passa a trazer as privadas tambem e esta
+    soma conta em dobro: ai e so devolver (publicas, privadas)."""
+    publicas = contributions(user)
+    privadas = contribuicoes_privadas()
+    return publicas + (privadas or 0), privadas
+
+
 def gather(user):
     repos = listar_repos(user)
     # fora so os forks. O repositorio do perfil entra: o GitHub conta ele na aba
@@ -212,8 +226,8 @@ def gather(user):
         if isinstance(guardado, int) and guardado > 0:
             privados = guardado
             repos_total = len(repos) + guardado
-            return repos_total, privados, langs, contributions(user), contribuicoes_privadas()
-    return len(repos), privados, langs, contributions(user), contribuicoes_privadas()
+            return repos_total, privados, langs, *total_de_contribuicoes(user)
+    return len(repos), privados, langs, *total_de_contribuicoes(user)
 
 
 def build(n_repos, n_privados, langs, contribs, contribs_privadas):

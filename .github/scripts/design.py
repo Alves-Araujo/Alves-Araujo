@@ -6,9 +6,12 @@ Imagem SVG dentro do README nao carrega fonte nenhuma, entao o texto vira
 contorno aqui, com o kerning da propria fonte. Por isso roda na sua maquina,
 nao na Actions. Precisa do fontTools e das fontes Inter (Regular e SemiBold) e
 JetBrains Mono (Regular e Medium), as duas com licenca OFL. O IntelliJ ja traz
-as quatro; se elas estiverem em outra pasta, passe o caminho:
+as quatro; se elas estiverem em outra pasta, aponte a variavel FONTES:
 
-    python3 .github/scripts/design.py [pasta_das_fontes]
+    FONTES=/caminho/das/fontes python3 .github/scripts/design.py
+
+Os banners e botoes dos outros repositorios saem do repo_design.py, que usa
+as funcoes daqui.
 """
 import os
 import sys
@@ -21,8 +24,8 @@ from fontTools.ttLib import TTFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tema import TEMAS  # noqa: E402
 
-FONTES = (sys.argv[1] if len(sys.argv) > 1 else
-          "/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/lib/fonts")
+FONTES = os.environ.get("FONTES",
+                        "/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/lib/fonts")
 SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets")
 
 
@@ -91,6 +94,7 @@ class Fonte:
 
 
 SEMI = Fonte("Inter-SemiBold.otf")
+REG = Fonte("Inter-Regular.otf")
 MONO = Fonte("JetBrainsMono-Regular.ttf")
 MONO_MED = Fonte("JetBrainsMono-Medium.ttf")
 
@@ -110,10 +114,7 @@ def svg(w, h, rotulo, corpo):
 
 
 # ------------------------------------------------------------------ banner
-W, H = 1280, 300
-NOME_BASE, SUB_BASE = 150, 222
-VAO = 76                      # do nome ate cada bloco de codigo
-# blocos de "codigo" dos dois lados do nome. Cada linha: (recuo, tokens);
+# blocos de "codigo" dos dois lados do titulo. Cada linha: (recuo, tokens);
 # token = (largura, tipo), k = palavra-chave, s = string, g = resto.
 # Os dois lados tem a mesma largura total (166) e o mesmo numero de linhas,
 # com conteudo diferente para nao parecer espelho.
@@ -125,64 +126,94 @@ DIR = [(0, [(48, "k"), (84, "g")]), (20, [(66, "g"), (52, "s")]),
        (20, [(26, "k"), (38, "g"), (68, "g")]), (40, [(96, "s")]),
        (40, [(36, "k"), (70, "g")]), (20, [(58, "g"), (30, "s")]), (0, [(14, "g")]),
        (0, [(26, "k"), (42, "g"), (64, "s")])]
-PASSO, TOKEN_GAP = 20, 7
+TOKEN_GAP = 7
 
 
-def largura_bloco(linhas):
-    return max(r + sum(w for w, _ in t) + TOKEN_GAP * (len(t) - 1) for r, t in linhas)
+def num(v):
+    """Numero curto para o SVG: 34.0 vira 34, 28.90 vira 28.9."""
+    return f"{v:.1f}".rstrip("0").rstrip(".")
 
 
-def bloco(linhas, x0, y0, t):
+def largura_bloco(linhas, esc=1.0):
+    return max(r + sum(w for w, _ in t) + TOKEN_GAP * (len(t) - 1) for r, t in linhas) * esc
+
+
+def bloco(linhas, x0, y0, t, passo, esc=1.0):
     cores = {"k": t["acento"], "g": t["token"], "s": t["token2"]}
+    alt = round(6 * esc, 1)
     out, fim = [], 0
     for i, (recuo, toks) in enumerate(linhas):
-        x, y = x0 + recuo, y0 + i * PASSO
+        x, y = x0 + recuo * esc, y0 + i * passo
         r = []
         for w, tipo in toks:
             op = ' opacity=".8"' if tipo == "k" else ""
-            r.append(f'<rect x="{x:.1f}" y="{y}" width="{w}" height="6" rx="3" fill="{cores[tipo]}"{op}/>')
-            x += w + TOKEN_GAP
-        fim = x - TOKEN_GAP
+            r.append(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w * esc)}" height="{num(alt)}" '
+                     f'rx="{num(alt / 2)}" fill="{cores[tipo]}"{op}/>')
+            x += (w + TOKEN_GAP) * esc
+        fim = x - TOKEN_GAP * esc
         # as linhas acendem em onda, de cima para baixo
         out.append(f'<g>{"".join(r)}<animate attributeName="opacity" values=".45;1;.45" dur="6s" '
                    f'begin="{-i * 0.45:.2f}s" repeatCount="indefinite"/></g>')
     return "".join(out), fim
 
 
-def banner(t):
-    nome, n0, n1 = centrado(SEMI, "Alves Araújo", 96, W / 2, NOME_BASE, t["texto"], -2, ' id="nome"')
-    sub, *_ = centrado(MONO_MED, "DEVELOPER", 17, W / 2, SUB_BASE, t["texto2"], 8)
-    # traco exatamente no meio entre a base do nome e o topo das maiusculas do
-    # subtitulo (altura de maiuscula da JetBrains Mono: 0.73 em)
-    meio = (NOME_BASE + SUB_BASE - 0.73 * 17) / 2
-    traco = (f'<rect x="616" y="{meio - 1.5:.1f}" width="48" height="3" rx="1.5" fill="{t["acento"]}" '
-             f'filter="url(#brilho)" opacity=".6"/>'
-             f'<rect x="616" y="{meio - 1.5:.1f}" width="48" height="3" rx="1.5" fill="{t["acento"]}"/>')
-    lb = largura_bloco(ESQ)
-    assert lb == largura_bloco(DIR), "os dois blocos de codigo precisam ter a mesma largura"
-    # bloco centrado na vertical com o conjunto nome + subtitulo
-    y0 = round((NOME_BASE - 0.727 * 96 + SUB_BASE) / 2 - (7 * PASSO + 6) / 2)
-    esq, _ = bloco(ESQ, n0 - VAO - lb, y0, t)
-    dir_, fim = bloco(DIR, n1 + VAO, y0, t)
-    cursor = (f'<rect x="{fim + 6:.1f}" y="{y0 + 7 * PASSO - 4}" width="2" height="14" fill="{t["acento"]}">'
-              f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.1s" '
-              f'repeatCount="indefinite"/></rect>')
+def compor_banner(t, w, h, rotulo, titulo, sub, esq=ESQ, dir_=DIR, esc=1.0, passo=20, vao=76,
+                  margem=48):
+    """titulo e sub: (fonte, texto, tamanho, letter-spacing, linha de base, cor).
+    O conjunto fica centrado em x; os blocos de codigo ficam a `vao` px da
+    tinta mais larga (titulo ou subtitulo), e somem se nao couberem com
+    `margem` px ate a borda."""
+    f1, txt1, tam1, esp1, base1, cor1 = titulo
+    f2, txt2, tam2, esp2, base2, cor2 = sub
+    nome, n0, n1 = centrado(f1, txt1, tam1, w / 2, base1, cor1, esp1, ' id="nome"')
+    linha_sub, s0, s1 = centrado(f2, txt2, tam2, w / 2, base2, cor2, esp2)
+    # traco exatamente no meio entre a base do titulo e o topo das maiusculas
+    # do subtitulo (altura de maiuscula: 0.73 em na JetBrains Mono)
+    meio = (base1 + base2 - 0.73 * tam2) / 2
+    tw = round(48 * min(1, tam1 / 96 * 1.25))
+    traco = (f'<rect x="{num(w / 2 - tw / 2)}" y="{meio - 1.5:.1f}" width="{tw}" height="3" rx="1.5" '
+             f'fill="{t["acento"]}" filter="url(#brilho)" opacity=".6"/>'
+             f'<rect x="{num(w / 2 - tw / 2)}" y="{meio - 1.5:.1f}" width="{tw}" height="3" rx="1.5" fill="{t["acento"]}"/>')
+    lb = largura_bloco(esq, esc)
+    assert lb == largura_bloco(dir_, esc), "os dois blocos de codigo precisam ter a mesma largura"
+    borda_esq, borda_dir = min(n0, s0), max(n1, s1)
+    codigo = ""
+    if borda_esq - vao - lb >= margem:
+        n = len(esq)
+        alt_bloco = (n - 1) * passo + 6 * esc
+        # bloco centrado na vertical com o conjunto titulo + subtitulo
+        y0 = round((base1 - 0.727 * tam1 + base2) / 2 - alt_bloco / 2)
+        e, _ = bloco(esq, borda_esq - vao - lb, y0, t, passo, esc)
+        d, fim = bloco(dir_, borda_dir + vao, y0, t, passo, esc)
+        ch = round(14 * esc, 1)
+        cursor = (f'<rect x="{fim + 6 * esc:.1f}" y="{num(y0 + (n - 1) * passo + 3 * esc - ch / 2)}" width="2" '
+                  f'height="{num(ch)}" fill="{t["acento"]}"><animate attributeName="opacity" values="1;1;0;0" '
+                  f'keyTimes="0;.5;.5;1" dur="1.1s" repeatCount="indefinite"/></rect>')
+        codigo = e + d + cursor
     defs = f'''<defs>
 <pattern id="pts" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.1" fill="{t["pontos"]}"/></pattern>
 <radialGradient id="fade" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<mask id="m"><rect width="{W}" height="{H}" fill="url(#fade)"/></mask>
+<mask id="m"><rect width="{w}" height="{h}" fill="url(#fade)"/></mask>
 <linearGradient id="varre" x1="0" x2="1"><stop offset="0" stop-color="{t["acento"]}" stop-opacity="0"/><stop offset=".5" stop-color="{t["acento"]}" stop-opacity=".55"/><stop offset="1" stop-color="{t["acento"]}" stop-opacity="0"/></linearGradient>
 <filter id="brilho" x="-50%" y="-400%" width="200%" height="900%"><feGaussianBlur stdDeviation="4"/></filter>
 <clipPath id="corte"><use href="#nome"/></clipPath>
 </defs>'''
-    # um brilho na cor de destaque passa pelo nome de vez em quando
-    varredura = (f'<g clip-path="url(#corte)"><rect x="-300" y="40" width="300" height="140" fill="url(#varre)">'
-                 f'<animate attributeName="x" values="-300;-300;{W};{W}" keyTimes="0;.55;.8;1" dur="9s" '
+    # um brilho na cor de destaque passa pelo titulo de vez em quando
+    varredura = (f'<g clip-path="url(#corte)"><rect x="-300" y="{base1 - tam1 * 1.15:.0f}" width="300" '
+                 f'height="{tam1 * 1.5:.0f}" fill="url(#varre)">'
+                 f'<animate attributeName="x" values="-300;-300;{w};{w}" keyTimes="0;.55;.8;1" dur="9s" '
                  f'repeatCount="indefinite"/></rect></g>')
-    corpo = (defs + f'<rect width="{W}" height="{H}" fill="{t["fundo"]}"/>'
-             f'<rect width="{W}" height="{H}" fill="url(#pts)" mask="url(#m)"/>'
-             + esq + dir_ + cursor + nome + varredura + traco + sub)
-    return svg(W, H, "Alves Araújo, Developer", corpo)
+    corpo = (defs + f'<rect width="{w}" height="{h}" fill="{t["fundo"]}"/>'
+             f'<rect width="{w}" height="{h}" fill="url(#pts)" mask="url(#m)"/>'
+             + codigo + nome + varredura + traco + linha_sub)
+    return svg(w, h, rotulo, corpo)
+
+
+def banner(t):
+    return compor_banner(
+        t, 1280, 300, "Alves Araújo, Developer",
+        (SEMI, "Alves Araújo", 96, -2, 150, t["texto"]),
+        (MONO_MED, "DEVELOPER", 17, 8, 222, t["texto2"]))
 
 
 # ------------------------------------------------------------------ titulos
@@ -202,12 +233,15 @@ def titulo(t, texto):
 
 
 # ------------------------------------------------------------------ botao
-def botao(t):
-    bw, bh = 168, 42
-    paths, *_ = centrado(SEMI, "LinkedIn ↗", 15, bw / 2, 26.5, t["acento"])
+def botao(t, texto="LinkedIn ↗", rotulo="LinkedIn"):
+    """Pilula com contorno na cor de destaque. Largura minima de 168 (a do
+    LinkedIn) para os botoes ficarem do mesmo tamanho lado a lado."""
+    _, x0, x1 = SEMI.texto(texto, 15)
+    bw, bh = max(168, round(x1 - x0 + 56)), 42
+    paths, *_ = centrado(SEMI, texto, 15, bw / 2, 26.5, t["acento"])
     corpo = (f'<rect x=".75" y=".75" width="{bw - 1.5}" height="{bh - 1.5}" rx="{(bh - 1.5) / 2}" '
              f'fill="none" stroke="{t["acento"]}" stroke-width="1.5"/>' + paths)
-    return svg(bw, bh, "LinkedIn", corpo)
+    return svg(bw, bh, rotulo, corpo)
 
 
 if __name__ == "__main__":
